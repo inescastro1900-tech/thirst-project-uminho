@@ -42,14 +42,15 @@ a {
   text-decoration: none;
 }
 
-/* CABEÇALHO */
+/* CABEÇALHO E LOGÓTIPOS */
 
 .topbar {
-  height: 76px;
-  padding: 0 6vw;
+  min-height: 88px;
+  padding: 10px 6vw;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 25px;
   background: #fff;
   position: sticky;
   top: 0;
@@ -60,17 +61,21 @@ a {
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font: 700 14px 'Space Grotesk';
-  letter-spacing: .04em;
+  gap: 17px;
+  flex-shrink: 0;
 }
 
-.brand b {
-  color: var(--blue);
+.brand-logo {
+  display: block;
+  width: auto;
+  max-width: 180px;
+  height: 58px;
+  object-fit: contain;
 }
 
-.drop {
-  font-size: 25px;
+.brand-logo-thirst {
+  max-width: 155px;
+  height: 52px;
 }
 
 .topbar nav {
@@ -98,6 +103,7 @@ a {
   color: white;
   padding: 12px 18px;
   border-radius: 30px;
+  flex-shrink: 0;
 }
 
 .cart-open span {
@@ -135,21 +141,23 @@ a {
   border-radius: 28px;
 }
 
-/* HERO - VERSÃO SIMPLES, SEM ILUSTRAÇÃO */
+/* BANNER INICIAL - MAIS BAIXO E COM TEXTO MAIS LARGO */
 
 .hero {
-  margin: 28px auto 70px;
+  margin: 30px auto 58px;
   width: 88%;
-  min-height: auto;
+  min-height: 0;
   background: var(--aqua);
-  border-radius: 28px;
-  display: block;
-  padding: 65px 8%;
+  border-radius: 25px;
+  display: flex;
+  align-items: center;
+  padding: 35px 7%;
   position: relative;
 }
 
 .hero-copy {
-  max-width: 650px;
+  width: 100%;
+  max-width: none;
   position: relative;
   z-index: 1;
 }
@@ -164,9 +172,9 @@ a {
 
 .hero h1,
 .admin-title h1 {
-  font: 700 clamp(48px, 6vw, 76px)/.98 'Space Grotesk';
-  letter-spacing: -.06em;
-  margin: 0 0 22px;
+  font: 700 clamp(42px, 5.3vw, 68px)/1.05 'Space Grotesk';
+  letter-spacing: -.055em;
+  margin: 0 0 15px;
   color: var(--navy);
 }
 
@@ -176,9 +184,9 @@ a {
 
 .hero-copy > p:not(.eyebrow) {
   font-size: 16px;
-  line-height: 1.7;
-  max-width: 520px;
-  margin-bottom: 28px;
+  line-height: 1.65;
+  max-width: 900px;
+  margin: 0 0 20px;
 }
 
 /* LOJA */
@@ -1195,44 +1203,76 @@ footer a {
 
 /* RESPONSIVIDADE */
 
-@media (max-width: 850px) {
+@media (max-width: 1000px) {
+  .brand-logo {
+    max-width: 145px;
+    height: 49px;
+  }
+
+  .brand-logo-thirst {
+    max-width: 125px;
+    height: 45px;
+  }
+
+  .topbar {
+    padding-left: 4vw;
+    padding-right: 4vw;
+    gap: 15px;
+  }
+
+  .topbar nav {
+    gap: 18px;
+  }
+
   .product-grid {
     grid-template-columns: repeat(3, 1fr);
   }
-
-  .hero {
-    padding: 50px 6%;
-  }
-
-  .admin-title {
-    align-items: flex-start;
-    flex-direction: column;
-  }
 }
 
-@media (max-width: 620px) {
+@media (max-width: 720px) {
   .topbar {
-    padding: 0 5%;
-    height: 66px;
+    min-height: 75px;
+    padding: 9px 4%;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    gap: 9px;
+  }
+
+  .brand-logo {
+    max-width: 115px;
+    height: 42px;
+  }
+
+  .brand-logo-thirst {
+    max-width: 105px;
+    height: 39px;
   }
 
   .topbar nav {
     display: none;
   }
 
-  .brand {
-    font-size: 11px;
+  .cart-open {
+    padding: 10px 13px;
+    font-size: 12px;
   }
 
   .hero {
     width: 92%;
-    margin-top: 15px;
-    padding: 40px 8%;
-    min-height: auto;
+    margin: 20px auto 42px;
+    padding: 30px 7%;
+    border-radius: 20px;
   }
 
   .hero h1 {
-    font-size: clamp(42px, 11vw, 56px);
+    font-size: clamp(36px, 7.5vw, 52px);
+    line-height: 1.05;
+  }
+
+  .hero-copy > p:not(.eyebrow) {
+    font-size: 14px;
   }
 
   .shop-section,
@@ -1289,6 +1329,11 @@ footer a {
     margin: 35px auto;
   }
 
+  .admin-title {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
   .admin-title h1 {
     font-size: 40px;
   }
@@ -1338,6 +1383,27 @@ footer a {
 
   .success-modal-content h2 {
     font-size: 24px;
+  }
+}
+
+@media (max-width: 390px) {
+  .brand-logo {
+    max-width: 93px;
+    height: 36px;
+  }
+
+  .brand-logo-thirst {
+    max-width: 85px;
+    height: 34px;
+  }
+
+  .brand {
+    gap: 6px;
+  }
+
+  .cart-open {
+    padding: 9px 10px;
+    font-size: 11px;
   }
 }
 
