@@ -86,7 +86,7 @@ a {
 
 .topbar nav a:hover,
 .back-link:hover {
-  color: var(--blue);
+  color: var(--paper);
 }
 
 .cart-open,
