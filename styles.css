@@ -1447,3 +1447,14 @@ footer a {
   color: #718187;
   margin: 7px 0 12px;
 }
+
+.topbar nav a,
+.topbar nav a:visited,
+.topbar nav a:active {
+  color: var(--paper) !important;
+}
+
+.topbar nav a:hover {
+  color: var(--paper) !important;
+  opacity: 0.75;
+}
