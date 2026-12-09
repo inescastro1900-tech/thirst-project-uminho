@@ -84,9 +84,15 @@ a {
   font-weight: 700;
 }
 
-.topbar nav a:hover,
-.back-link:hover {
+.topbar nav a {
   color: var(--paper);
+  text-decoration: none;
+  font-weight: 600;
+  transition: opacity 0.2s ease;
+}
+
+.topbar nav a:hover {
+  opacity: 0.75;
 }
 
 .cart-open,
