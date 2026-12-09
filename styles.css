@@ -45,37 +45,36 @@ a {
 /* CABEÇALHO E LOGÓTIPOS */
 
 .topbar {
-  min-height: 88px;
-  padding: 10px 6vw;
+  width: 100%;
+  min-height: 100px;
+  padding: 14px 6%;
+  background: var(--navy);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 25px;
-  background: #fff;
   position: sticky;
   top: 0;
-  z-index: 5;
-  border-bottom: 1px solid #e7efed;
+  z-index: 100;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 17px;
-  flex-shrink: 0;
+  gap: 22px;
+  text-decoration: none;
 }
 
 .brand-logo {
-  display: block;
+  height: 66px;
   width: auto;
-  max-width: 180px;
-  height: 58px;
+  max-width: 190px;
   object-fit: contain;
 }
 
 .brand-logo-thirst {
-  max-width: 155px;
-  height: 52px;
+  height: 72px;
+  max-width: 200px;
 }
 
 .topbar nav {
