@@ -14,6 +14,8 @@ const CLOUDINARY_UPLOAD_PRESET = 'thirst-project-references';
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
+const KEYCHAIN_PRICE = 4;
+
 const euro = n => Number(n || 0).toLocaleString('pt-PT', {
   style: 'currency',
   currency: 'EUR'
@@ -21,7 +23,6 @@ const euro = n => Number(n || 0).toLocaleString('pt-PT', {
 
 let products = [];
 let cart = [];
-let activeFilter = 'all';
 
 const $ = id => document.getElementById(id);
 
@@ -43,26 +44,14 @@ function newLineId() {
     : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
-function stickerCount() {
-  return cart.reduce((sum, item) => {
-    const p = products.find(x => x.id === item.productId);
-    return sum + (p?.category === 'sticker' ? item.quantity : 0);
-  }, 0);
-}
-
-function stickerTotal(qty) {
-  return Math.floor(qty / 7) * 3 + (qty % 7) * 0.5;
-}
-
 function cartTotal() {
-  const stickers = stickerTotal(stickerCount());
-
-  const keys = cart.reduce((sum, item) => {
-    const p = products.find(x => x.id === item.productId);
-    return sum + (p?.category === 'keychain' ? item.quantity : 0);
+  return cart.reduce((sum, item) => {
+    return sum + item.quantity * KEYCHAIN_PRICE;
   }, 0);
+}
 
-  return stickers + keys * 4;
+function cartCount() {
+  return cart.reduce((sum, item) => sum + item.quantity, 0);
 }
 
 function isValidContact(contact) {
@@ -125,6 +114,7 @@ function loadProducts() {
     snap => {
       products = snap.docs
         .map(d => ({ id: d.id, ...d.data() }))
+        .filter(p => p.category === 'keychain')
         .sort((a, b) => (a.name || '').localeCompare(b.name || '', 'pt'));
 
       renderProducts();
@@ -142,17 +132,13 @@ function loadProducts() {
 function renderProducts() {
   const grid = $('productGrid');
 
-  const list = products.filter(
-    p => activeFilter === 'all' || p.category === activeFilter
-  );
-
-  if (!list.length) {
+  if (!products.length) {
     grid.innerHTML =
-      '<p class="loading">Ainda não há produtos nesta categoria.</p>';
+      '<p class="loading">Ainda não há porta-chaves disponíveis.</p>';
     return;
   }
 
-  grid.innerHTML = list.map(p => `
+  grid.innerHTML = products.map(p => `
     <article class="product-card">
       <div class="product-image">
         <img src="${escapeHTML(p.image)}"
@@ -161,69 +147,60 @@ function renderProducts() {
       </div>
 
       <div class="product-info">
-        <span class="product-category">
-          ${p.category === 'keychain' ? 'Porta-chaves' : 'Sticker'}
-        </span>
+        <span class="product-category">Porta-chaves</span>
 
         <h3>${escapeHTML(p.name)}</h3>
 
         <p class="product-desc">
-          ${escapeHTML(
-            p.description ||
-            (p.category === 'keychain' ? 'Inclui 2 stickers aleatórios.' : '')
-          )}
+          ${escapeHTML(p.description || '')}
         </p>
 
-        ${p.category === 'keychain' ? `
-          <div class="personalization-box">
-            <label class="personalization-toggle">
-              <input type="checkbox" data-personalize="${escapeHTML(p.id)}">
-              Quero este porta-chaves personalizado
+        <div class="personalization-box">
+          <label class="personalization-toggle">
+            <input type="checkbox" data-personalize="${escapeHTML(p.id)}">
+            Quero este porta-chaves personalizado
+          </label>
+
+          <div class="personalization-fields"
+               data-personalization-fields="${escapeHTML(p.id)}"
+               hidden>
+
+            <label>
+              Descreve a personalização
+              <textarea
+                data-custom-description="${escapeHTML(p.id)}"
+                maxlength="500"
+                rows="3"
+                placeholder="Ex.: Quero o meu nome em letras azuis..."
+              ></textarea>
             </label>
 
-            <div class="personalization-fields"
-                 data-personalization-fields="${escapeHTML(p.id)}"
+            <label>
+              Imagem de referência (opcional)
+              <input
+                type="file"
+                data-custom-image="${escapeHTML(p.id)}"
+                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+              >
+            </label>
+
+            <small>Formatos JPG, PNG ou WEBP. Máximo 5 MB.</small>
+
+            <div class="reference-preview"
+                 data-reference-preview="${escapeHTML(p.id)}"
                  hidden>
-
-              <label>
-                Descreve a personalização
-                <textarea
-                  data-custom-description="${escapeHTML(p.id)}"
-                  maxlength="500"
-                  rows="3"
-                  placeholder="Ex.: Quero o meu nome em letras azuis..."
-                ></textarea>
-              </label>
-
-              <label>
-                Imagem de referência (opcional)
-                <input
-                  type="file"
-                  data-custom-image="${escapeHTML(p.id)}"
-                  accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-                >
-              </label>
-
-              <small>Formatos JPG, PNG ou WEBP. Máximo 5 MB.</small>
-
-              <div class="reference-preview"
-                   data-reference-preview="${escapeHTML(p.id)}"
-                   hidden>
-                <img data-reference-preview-image="${escapeHTML(p.id)}"
-                     alt="Pré-visualização da referência">
-                <button type="button"
-                        data-clear-reference="${escapeHTML(p.id)}">
-                  Remover imagem
-                </button>
-              </div>
+              <img data-reference-preview-image="${escapeHTML(p.id)}"
+                   alt="Pré-visualização da referência">
+              <button type="button"
+                      data-clear-reference="${escapeHTML(p.id)}">
+                Remover imagem
+              </button>
             </div>
           </div>
-        ` : ''}
+        </div>
 
         <div class="product-foot">
-          <span class="price">
-            ${p.category === 'keychain' ? '4,00 €' : '0,50 € / un.'}
-          </span>
+          <span class="price">${euro(KEYCHAIN_PRICE)}</span>
 
           <button class="add-btn" data-add="${escapeHTML(p.id)}">
             + Adicionar
@@ -242,8 +219,7 @@ function addToCart(id) {
   const personalizedCheckbox =
     document.querySelector(`[data-personalize="${CSS.escape(id)}"]`);
 
-  const isPersonalized =
-    p.category === 'keychain' && personalizedCheckbox?.checked;
+  const isPersonalized = personalizedCheckbox?.checked;
 
   if (isPersonalized) {
     const descriptionInput =
@@ -278,7 +254,6 @@ function addToCart(id) {
       referencePreview: file ? URL.createObjectURL(file) : null
     });
 
-    // Limpar os campos para permitir uma personalização diferente
     if (descriptionInput) descriptionInput.value = '';
     if (imageInput) imageInput.value = '';
 
@@ -297,7 +272,6 @@ function addToCart(id) {
     if (fields) fields.hidden = true;
 
   } else {
-    // Produtos normais iguais são agrupados
     const existing = cart.find(item =>
       item.productId === id && !item.personalized
     );
@@ -319,7 +293,7 @@ function addToCart(id) {
 
 function changeQty(lineId, delta) {
   const item = cart.find(x => x.lineId === lineId);
-  if (!item) return;
+  if (!item || item.personalized) return;
 
   item.quantity += delta;
 
@@ -364,9 +338,7 @@ function renderCart() {
     el.innerHTML = entries.map(item => {
       const p = products.find(x => x.id === item.productId);
 
-      const price = p.category === 'keychain'
-        ? `${euro(4 * item.quantity)} · inclui ${2 * item.quantity} stickers aleatórios`
-        : 'Preço calculado no pack de stickers';
+      const price = euro(KEYCHAIN_PRICE * item.quantity);
 
       const personalizationHTML = item.personalized ? `
         <div class="cart-personalization">
@@ -414,27 +386,12 @@ function renderCart() {
     }).join('');
   }
 
-  const sc = stickerCount();
-
-  const kt = entries.reduce((s, item) => {
-    return s + (
-      products.find(p => p.id === item.productId)?.category === 'keychain'
-        ? item.quantity
-        : 0
-    );
-  }, 0);
-
   $('cartTotal').textContent = euro(cartTotal());
 
   $('cartBreakdown').innerHTML = `
     <div class="price-breakdown">
-      <span>Stickers (${sc})</span>
-      <b>${euro(stickerTotal(sc))}</b>
-    </div>
-
-    <div class="price-breakdown">
-      <span>Porta-chaves (${kt})</span>
-      <b>${euro(kt * 4)}</b>
+      <span>Porta-chaves (${count})</span>
+      <b>${euro(count * KEYCHAIN_PRICE)}</b>
     </div>
   `;
 }
@@ -540,20 +497,6 @@ if (cartOpenButton) cartOpenButton.addEventListener('click', openCart);
 if (cartCloseButton) cartCloseButton.addEventListener('click', closeCart);
 if (cartOverlay) cartOverlay.addEventListener('click', closeCart);
 
-// FILTROS
-document.querySelectorAll('.filter').forEach(b => {
-  b.addEventListener('click', () => {
-    document.querySelectorAll('.filter').forEach(x => {
-      x.classList.remove('active');
-    });
-
-    b.classList.add('active');
-    activeFilter = b.dataset.filter;
-
-    renderProducts();
-  });
-});
-
 // POP-UP DE CONFIRMAÇÃO
 function showOrderSuccess(orderId) {
   $('successOrderNumber').textContent =
@@ -616,7 +559,6 @@ async function finishOrder() {
   button.textContent = 'A preparar encomenda...';
 
   try {
-    // Enviar as imagens de referência antes de criar a encomenda
     const items = [];
 
     for (const item of entries) {
@@ -625,8 +567,9 @@ async function finishOrder() {
       const orderItem = {
         productId: item.productId,
         name: p.name,
-        category: p.category,
-        quantity: item.quantity
+        category: 'keychain',
+        quantity: item.quantity,
+        unitPrice: KEYCHAIN_PRICE
       };
 
       if (item.personalized) {
@@ -645,20 +588,16 @@ async function finishOrder() {
       items.push(orderItem);
     }
 
-    const stickerQty = stickerCount();
-
-    const keychainQty = entries.reduce((sum, item) => {
-      const p = products.find(x => x.id === item.productId);
-      return sum + (p?.category === 'keychain' ? item.quantity : 0);
-    }, 0);
+    const keychainQty = entries.reduce(
+      (sum, item) => sum + item.quantity,
+      0
+    );
 
     const total = cartTotal();
 
     const details = items.map(item => {
       let line =
-        `${item.quantity} x ${item.name} (${
-          item.category === 'keychain' ? 'Porta-chaves' : 'Sticker'
-        })`;
+        `${item.quantity} x ${item.name} (Porta-chaves) - ${euro(item.quantity * KEYCHAIN_PRICE)}`;
 
       if (item.personalized) {
         line += `\n  Personalização: ${item.customizationDescription}`;
@@ -672,21 +611,18 @@ async function finishOrder() {
 
     button.textContent = 'A registar encomenda...';
 
-    // Guardar encomenda no Firestore
     const orderRef = await addDoc(collection(db, 'orders'), {
       customerName: name,
       customerContact: contact,
       items,
-      stickerCount: stickerQty,
-      stickerTotal: stickerTotal(stickerQty),
       keychainCount: keychainQty,
-      keychainTotal: keychainQty * 4,
+      keychainTotal: keychainQty * KEYCHAIN_PRICE,
       total,
       status: 'Pendente',
       createdAt: serverTimestamp()
     });
 
-    // EmailJS
+    // EMAILJS
     try {
       await emailjs.send(
         EMAILJS_SERVICE_ID,
@@ -707,7 +643,6 @@ async function finishOrder() {
       console.error('Erro no envio do email:', emailError);
     }
 
-    // Limpar imagens temporárias
     cart.forEach(item => {
       if (item.referencePreview) {
         URL.revokeObjectURL(item.referencePreview);
