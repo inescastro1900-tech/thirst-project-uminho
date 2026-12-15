@@ -5,6 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#48c2c5">
+  <meta name="description" content="Painel de administração da loja solidária Thirst Project UMinho.">
   <title>Dashboard | Thirst Project UMinho</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -16,6 +17,7 @@
     <span class="drop">💧</span>
     <span>THIRST PROJECT <b>UMINHO</b></span>
   </a>
+
   <a class="back-link" href="index.html">← Ver loja</a>
 </header>
 
@@ -28,15 +30,30 @@
     <p>Inicia sessão com a conta de administradora para gerir a loja.</p>
 
     <form id="loginForm" class="login-form">
-      <label>Email
-        <input id="loginEmail" type="email" autocomplete="username" required>
+      <label>
+        Email
+        <input
+          id="loginEmail"
+          type="email"
+          autocomplete="username"
+          required
+        >
       </label>
 
-      <label>Palavra-passe
-        <input id="loginPassword" type="password" autocomplete="current-password" required>
+      <label>
+        Palavra-passe
+        <input
+          id="loginPassword"
+          type="password"
+          autocomplete="current-password"
+          required
+        >
       </label>
 
-      <button class="primary-btn" type="submit">Iniciar sessão</button>
+      <button class="primary-btn" type="submit">
+        Iniciar sessão
+      </button>
+
       <p class="feedback" id="loginFeedback" role="status"></p>
     </form>
   </section>
@@ -48,16 +65,16 @@
       <div>
         <p class="eyebrow">ÁREA DE GESTÃO</p>
         <h1>Dashboard <span>✳</span></h1>
-        <p>Gere os produtos e acompanha as encomendas da loja.</p>
+        <p>Gere os porta-chaves e acompanha as encomendas da loja.</p>
         <small id="signedInAs"></small>
       </div>
 
       <div class="admin-actions">
-        <button class="secondary-btn" id="seedBtn">
+        <button class="secondary-btn" id="seedBtn" type="button">
           Importar catálogo inicial
         </button>
 
-        <button class="secondary-btn" id="logoutBtn">
+        <button class="secondary-btn" id="logoutBtn" type="button">
           Terminar sessão
         </button>
       </div>
@@ -68,11 +85,11 @@
       as alterações são guardadas no Firestore. As imagens são selecionadas diretamente do GitHub.
     </div>
 
-    <!-- GESTÃO DE PRODUTOS -->
+    <!-- ADICIONAR / EDITAR PORTA-CHAVES -->
     <section class="admin-card">
 
       <div class="admin-card-head">
-        <h2 id="formTitle">Adicionar produto</h2>
+        <h2 id="formTitle">Adicionar porta-chaves</h2>
         <span class="tag">CATÁLOGO ONLINE</span>
       </div>
 
@@ -82,22 +99,32 @@
 
         <div class="form-grid">
 
-          <label>Nome do produto
-            <input id="productName" required placeholder="Ex.: Sticker Gotinha">
+          <label>
+            Nome do porta-chaves
+            <input
+              id="productName"
+              required
+              placeholder="Ex.: Porta-chaves Gotinha"
+            >
           </label>
 
-          <label>Categoria
-            <select id="productCategory">
-              <option value="sticker">Sticker</option>
-              <option value="keychain">Porta-chaves</option>
+          <label>
+            Categoria
+            <select id="productCategory" disabled>
+              <option value="keychain" selected>Porta-chaves</option>
             </select>
           </label>
 
-          <label class="wide">Descrição (opcional)
-            <input id="productDescription" placeholder="Pequena descrição do produto">
+          <label class="wide">
+            Descrição (opcional)
+            <input
+              id="productDescription"
+              placeholder="Pequena descrição do porta-chaves"
+            >
           </label>
 
-          <label class="wide">Imagem do produto
+          <label class="wide">
+            Imagem do produto
             <select id="productImage" required>
               <option value="">A carregar imagens...</option>
             </select>
@@ -107,16 +134,21 @@
         </div>
 
         <div class="image-preview-wrap" id="previewWrap" hidden>
-          <img id="imagePreview" alt="Pré-visualização">
+          <img id="imagePreview" alt="Pré-visualização do porta-chaves">
           <span>Pré-visualização</span>
         </div>
 
         <div class="form-buttons">
           <button class="primary-btn" type="submit" id="saveProduct">
-            Adicionar produto
+            Adicionar porta-chaves
           </button>
 
-          <button class="secondary-btn" type="button" id="cancelEdit" hidden>
+          <button
+            class="secondary-btn"
+            type="button"
+            id="cancelEdit"
+            hidden
+          >
             Cancelar edição
           </button>
         </div>
@@ -144,7 +176,7 @@
           id="orderSearch"
           class="search-input"
           type="search"
-          placeholder="Pesquisar por nome ou número..."
+          placeholder="Pesquisar por nome, contacto ou número..."
         >
 
         <select id="orderStatusFilter" class="search-input">
@@ -164,19 +196,20 @@
 
     </section>
 
-    <!-- LISTA DE PRODUTOS -->
+    <!-- LISTA DE PORTA-CHAVES -->
     <section class="admin-list">
 
       <div class="list-heading">
         <div>
           <p class="eyebrow">CATÁLOGO</p>
-          <h2>Os teus produtos <span id="productCount">0</span></h2>
+          <h2>Os teus porta-chaves <span id="productCount">0</span></h2>
         </div>
 
         <input
           id="adminSearch"
           class="search-input"
-          placeholder="Pesquisar produtos..."
+          type="search"
+          placeholder="Pesquisar porta-chaves..."
         >
       </div>
 
@@ -192,4 +225,3 @@
 
 </body>
 </html>
-
