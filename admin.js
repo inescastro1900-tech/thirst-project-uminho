@@ -25,6 +25,8 @@ const OWNER = 'inescastro1900-tech';
 const REPO = 'thirst-project-uminho';
 const BRANCH = 'main';
 
+const KEYCHAIN_PRICE = 4;
+
 const $ = id => document.getElementById(id);
 
 let products = [];
@@ -70,6 +72,13 @@ function safeImageUrl(value) {
 
 function imageUrl(path) {
   return `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/${path}`;
+}
+
+function euro(value) {
+  return Number(value || 0).toLocaleString('pt-PT', {
+    style: 'currency',
+    currency: 'EUR'
+  });
 }
 
 function requireConfig() {
@@ -140,37 +149,35 @@ onAuthStateChanged(auth, user => {
 
 // IMAGENS DO GITHUB
 async function loadImages() {
-  const folders = ['stickers', 'portachaves'];
   imageFiles = [];
 
   try {
-    for (const folder of folders) {
-      const url =
-        `https://api.github.com/repos/${OWNER}/${REPO}/contents/assets/${folder}?ref=${BRANCH}`;
+    const folder = 'portachaves';
 
-      const response = await fetch(url);
+    const url =
+      `https://api.github.com/repos/${OWNER}/${REPO}/contents/assets/${folder}?ref=${BRANCH}`;
 
-      if (!response.ok) {
-        throw new Error(`Não foi possível consultar assets/${folder}.`);
-      }
+    const response = await fetch(url);
 
-      const files = await response.json();
-
-      files
-        .filter(file =>
-          file.type === 'file' &&
-          /\.(png|jpe?g|webp|gif)$/i.test(file.name)
-        )
-        .forEach(file => {
-          imageFiles.push({
-            name: file.name,
-            path: `assets/${folder}/${file.name}`,
-            category: folder === 'stickers' ? 'sticker' : 'keychain'
-          });
-        });
+    if (!response.ok) {
+      throw new Error('Não foi possível consultar assets/portachaves.');
     }
 
+    const files = await response.json();
+
+    imageFiles = files
+      .filter(file =>
+        file.type === 'file' &&
+        /\.(png|jpe?g|webp|gif)$/i.test(file.name)
+      )
+      .map(file => ({
+        name: file.name,
+        path: `assets/${folder}/${file.name}`,
+        category: 'keychain'
+      }));
+
     updateImageSelector();
+
   } catch (err) {
     message('saveFeedback', `Erro ao carregar imagens: ${err.message}`, true);
   }
@@ -178,11 +185,10 @@ async function loadImages() {
 
 // SELEÇÃO DE IMAGENS
 function updateImageSelector(selectedPath = '') {
-  const category = $('productCategory').value;
   const select = $('productImage');
   const previous = selectedPath || select.value;
 
-  const available = imageFiles.filter(img => img.category === category);
+  const available = imageFiles;
 
   select.innerHTML =
     '<option value="">Seleciona uma imagem...</option>' +
@@ -197,7 +203,11 @@ function updateImageSelector(selectedPath = '') {
   updatePreview();
 }
 
-$('productCategory').addEventListener('change', updateImageSelector);
+$('productCategory').addEventListener('change', () => {
+  $('productCategory').value = 'keychain';
+  updateImageSelector();
+});
+
 $('productImage').addEventListener('change', updatePreview);
 
 function updatePreview() {
@@ -222,10 +232,12 @@ function startProductsListener() {
   unsubscribeProducts = onSnapshot(
     collection(db, 'products'),
     snapshot => {
-      products = snapshot.docs.map(d => ({
-        id: d.id,
-        ...d.data()
-      }));
+      products = snapshot.docs
+        .map(d => ({
+          id: d.id,
+          ...d.data()
+        }))
+        .filter(p => p.category === 'keychain');
 
       renderProducts();
     },
@@ -252,19 +264,17 @@ function renderProducts() {
 
       <div class="admin-product-info">
         <b>${escapeHTML(p.name)}</b>
-        <small>
-          ${p.category === 'keychain'
-            ? 'Porta-chaves · 4,00 €'
-            : 'Sticker · Preço por packs'}
-        </small>
+        <small>Porta-chaves · ${euro(KEYCHAIN_PRICE)}</small>
       </div>
 
       <div class="admin-product-actions">
-        <button data-edit="${escapeHTML(p.id)}">Editar</button>
-        <button class="delete" data-delete="${escapeHTML(p.id)}">Apagar</button>
+        <button type="button" data-edit="${escapeHTML(p.id)}">Editar</button>
+        <button type="button" class="delete" data-delete="${escapeHTML(p.id)}">
+          Apagar
+        </button>
       </div>
     </article>
-  `).join('') || '<p>Não foram encontrados produtos.</p>';
+  `).join('') || '<p>Não foram encontrados porta-chaves.</p>';
 }
 
 $('adminSearch').oninput = renderProducts;
@@ -281,6 +291,7 @@ $('adminProducts').addEventListener('click', e => {
 function resetForm() {
   $('productForm').reset();
   $('editId').value = '';
+  $('productCategory').value = 'keychain';
   $('previewWrap').hidden = true;
 
   $('formTitle').textContent = 'Adicionar produto';
@@ -300,18 +311,24 @@ $('productForm').addEventListener('submit', async e => {
 
   try {
     const id = $('editId').value;
+    const imagePath = $('productImage').value;
+
+    if (!imagePath) {
+      throw new Error('Seleciona uma imagem.');
+    }
 
     const data = {
       name: $('productName').value.trim(),
-      category: $('productCategory').value,
+      category: 'keychain',
       description: $('productDescription').value.trim(),
-      image: imageUrl($('productImage').value),
-      imagePath: $('productImage').value,
+      price: KEYCHAIN_PRICE,
+      image: imageUrl(imagePath),
+      imagePath,
       updatedAt: serverTimestamp()
     };
 
-    if (!data.imagePath) {
-      throw new Error('Seleciona uma imagem.');
+    if (!data.name) {
+      throw new Error('Indica o nome do produto.');
     }
 
     if (id) {
@@ -322,7 +339,7 @@ $('productForm').addEventListener('submit', async e => {
     }
 
     resetForm();
-    message('saveFeedback', 'Produto guardado com sucesso!');
+    message('saveFeedback', 'Porta-chaves guardado com sucesso!');
 
   } catch (err) {
     message('saveFeedback', `Não foi possível guardar: ${err.message}`, true);
@@ -341,7 +358,7 @@ function editProduct(id) {
 
   $('editId').value = id;
   $('productName').value = p.name || '';
-  $('productCategory').value = p.category || 'sticker';
+  $('productCategory').value = 'keychain';
   $('productDescription').value = p.description || '';
 
   updateImageSelector(p.imagePath || '');
@@ -351,7 +368,7 @@ function editProduct(id) {
     $('previewWrap').hidden = false;
   }
 
-  $('formTitle').textContent = 'Editar produto';
+  $('formTitle').textContent = 'Editar porta-chaves';
   $('saveProduct').textContent = 'Guardar alterações';
   $('cancelEdit').hidden = false;
 
@@ -366,7 +383,7 @@ async function removeProduct(id) {
 
   try {
     await deleteDoc(doc(db, 'products', id));
-    message('saveFeedback', 'Produto apagado.');
+    message('saveFeedback', 'Porta-chaves apagado.');
   } catch (err) {
     message('saveFeedback', `Erro ao apagar: ${err.message}`, true);
   }
@@ -374,7 +391,7 @@ async function removeProduct(id) {
 
 // IMPORTAR CATÁLOGO INICIAL
 $('seedBtn').onclick = async () => {
-  if (!confirm('Importar os produtos de products.json?')) return;
+  if (!confirm('Importar os porta-chaves de products.json?')) return;
 
   const btn = $('seedBtn');
   btn.disabled = true;
@@ -387,6 +404,9 @@ $('seedBtn').onclick = async () => {
     }
 
     const initial = await response.json();
+
+    const keychains = initial.filter(p => p.category === 'keychain');
+
     const snapshot = await getDocs(collection(db, 'products'));
 
     const existing = new Set(
@@ -396,13 +416,15 @@ $('seedBtn').onclick = async () => {
     const batch = writeBatch(db);
     let added = 0;
 
-    for (const p of initial) {
+    for (const p of keychains) {
       if (existing.has(p.id)) continue;
 
       const newDoc = doc(db, 'products', p.id);
 
       batch.set(newDoc, {
         ...p,
+        category: 'keychain',
+        price: KEYCHAIN_PRICE,
         image: imageUrl(p.image),
         imagePath: p.image,
         createdAt: serverTimestamp(),
@@ -414,7 +436,8 @@ $('seedBtn').onclick = async () => {
 
     if (added) await batch.commit();
 
-    message('saveFeedback', `${added} produtos importados.`);
+    message('saveFeedback', `${added} porta-chaves importados.`);
+
   } catch (err) {
     message('saveFeedback', `Erro na importação: ${err.message}`, true);
   } finally {
@@ -533,7 +556,12 @@ function renderOrders() {
   container.innerHTML = visible.map(order => {
     const items = Array.isArray(order.items) ? order.items : [];
 
-    const itemHTML = items.map(item => {
+    // Apresentar apenas os artigos de porta-chaves.
+    const keychainItems = items.filter(item =>
+      item.category === 'keychain'
+    );
+
+    const itemHTML = keychainItems.map(item => {
       const personalizationHTML = item.personalized ? `
         <div class="admin-personalization">
           <strong>Personalização</strong>
@@ -567,10 +595,7 @@ function renderOrders() {
       return `
         <div class="order-item">
           <span>
-            ${escapeHTML(item.name || 'Produto')}
-            ${item.category === 'keychain'
-              ? '(Porta-chaves)'
-              : '(Sticker)'}
+            ${escapeHTML(item.name || 'Porta-chaves')}
             ${item.personalized ? ' · Personalizado' : ''}
           </span>
 
@@ -581,14 +606,17 @@ function renderOrders() {
       `;
     }).join('');
 
-    const total = Number(order.total || 0).toLocaleString('pt-PT', {
-      style: 'currency',
-      currency: 'EUR'
-    });
+    const total = euro(order.total);
 
     const status = order.status || 'Pendente';
     const customerName = order.customerName || 'Cliente sem nome';
     const customerContact = order.customerContact || 'Não indicado';
+
+    const displayedItems = itemHTML || `
+      <p class="empty-order-items">
+        Sem artigos de porta-chaves para apresentar.
+      </p>
+    `;
 
     return `
       <article class="order-card">
@@ -612,7 +640,7 @@ function renderOrders() {
         </div>
 
         <div class="order-items">
-          ${itemHTML}
+          ${displayedItems}
         </div>
 
         <div class="order-footer">
